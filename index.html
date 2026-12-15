@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>בפשטות</title>
-<meta name="description" content="מצלמים מכתב, חשבון או תעודת אחריות ומקבלים הסבר פשוט: מה זה ומה צריך לעשות.">
+<meta name="description" content="מצלמים מכתב או חשבון ומקבלים הסבר פשוט, וגם תזכורת לפני שמפספסים: טסט, ביטוח, מנוי, תשלום.">
 <meta name="theme-color" content="#1f6f5c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -69,6 +69,23 @@
   .remind{display:flex;align-items:center;gap:12px;background:#fff8e6;border:2px solid #f4b860;border-radius:16px;padding:14px;margin:10px 0}
   .remind .when{font-weight:800;font-size:20px}
   .remind button{margin-inline-start:auto;border:0;background:#d97706;color:#fff;border-radius:12px;padding:10px 14px;font:700 17px Rubik,sans-serif;cursor:pointer;white-space:nowrap}
+  select,input[type=date]{width:100%;font:22px Rubik,sans-serif;padding:16px;border-radius:16px;border:2px solid var(--line);margin:8px 0 14px;background:#fff;color:var(--ink)}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+  .presets button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font:500 17px Rubik,sans-serif;color:var(--ink);cursor:pointer}
+  .presets button.on{border-color:var(--main);background:var(--main2)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+  .seg button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 8px;font:700 18px Rubik,sans-serif;color:var(--ink);cursor:pointer}
+  .seg button.on{border-color:var(--main);background:var(--main);color:#fff}
+  .task{background:var(--card);border-radius:18px;border:1px solid var(--line);border-inline-start:8px solid var(--green);padding:14px 16px;margin:10px 0}
+  .task.urgent{border-inline-start-color:var(--red)}
+  .task.soon{border-inline-start-color:var(--orange)}
+  .task .tt{font-weight:800;font-size:21px}
+  .task .td{font-size:16px;color:var(--soft)}
+  .task .ta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .task .ta a,.task .ta button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font:700 16px Rubik,sans-serif;color:var(--ink);cursor:pointer;text-decoration:none}
+  .task .ta .ok{background:var(--green);border-color:var(--green);color:#fff}
+  .task .ta .go{background:var(--main);border-color:var(--main);color:#fff}
+  .trial{background:var(--main2);border-radius:14px;padding:10px 14px;font-size:16px;margin:0 0 14px;text-align:center}
   .err{background:#fdecea;color:var(--red);border-radius:14px;padding:14px;font-weight:500;margin:12px 0;display:none}
 </style>
 </head>
@@ -82,8 +99,9 @@
 
   <!-- בית -->
   <section class="screen on" id="s-home">
-    <h1>קיבלתם מכתב ולא ברור מה רוצים מכם?</h1>
-    <p class="muted">מצלמים, ותוך דקה מקבלים הסבר פשוט: מה זה ומה צריך לעשות.</p>
+    <h1>קיבלתם מכתב? צריכים לא לשכוח משהו?</h1>
+    <p class="muted">מצלמים מכתב או חשבון ומקבלים הסבר פשוט. וכל מה שצריך לחדש או לשלם, מקבלים עליו תזכורת בזמן.</p>
+    <div class="trial" id="trialBar" style="display:none"></div>
 
     <label class="big primary" for="cam"><span class="ic">📷</span>לצלם מסמך</label>
     <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -93,15 +111,20 @@
 
     <button class="big secondary" id="voiceBtn"><span class="ic">🎤</span>לספר מה הבעיה</button>
 
-    <div id="upcomingBox" style="display:none">
-      <h2 style="font-size:24px;margin:24px 0 4px">⏰ תזכורות קרובות</h2>
+    <div id="upcomingBox">
+      <h2 style="font-size:24px;margin:24px 0 4px">⏰ מה צריך לא לשכוח</h2>
+      <div style="display:flex;gap:8px;margin:10px 0">
+        <input type="text" id="qaText" placeholder="הוספה מהירה: ביטוח חובה 20.3 כל שנה" style="margin:0">
+        <button class="big primary" id="qaBtn" style="width:auto;margin:0;padding:0 22px;font-size:28px" aria-label="הוספה">➕</button></div>
       <div id="upcoming"></div>
+      <button class="big secondary" id="addTaskBtn"><span class="ic">📝</span>תזכורת חדשה, עם תבניות</button>
+      <button class="big plain" id="familyBtn"><span class="ic">👨‍👩‍👧</span><span id="familyLbl">רשימה משותפת עם בן או בת זוג</span></button>
     </div>
 
     <div class="examples">
       <b>אפשר לצלם למשל:</b>
-      <div>✉️ מכתב מביטוח לאומי, מס הכנסה או העירייה</div>
-      <div>🧾 חשבון חשמל, טלפון, טלוויזיה</div>
+      <div>✉️ מכתב מרשות, מביטוח או מהעירייה</div>
+      <div>🧾 חשבון חשמל, טלפון, אינטרנט</div>
       <div>🛡️ תעודת אחריות או פוליסת ביטוח</div>
       <div>⚠️ הודעה חשודה, כדי לבדוק אם זו הונאה</div>
       <div>🎤 או פשוט לספר בקול: "המקרר התקלקל, יש לי אחריות?"</div>
@@ -122,6 +145,55 @@
 
     <p class="note">ההסבר נכתב ע"י בינה מלאכותית ואינו ייעוץ משפטי. בעניין מורכב כדאי לפנות לאיש מקצוע.<br>
       <button class="linkbtn" style="font-size:15px" id="installBtn">📲 איך שמים את האפליקציה במסך הבית?</button></p>
+  </section>
+
+  <!-- רשימה משותפת -->
+  <section class="screen" id="s-family">
+    <h1>רשימה משותפת</h1>
+    <div id="famOff">
+      <p class="muted">כל המשימות מופיעות אצל שניכם, וכשאחד מסמן ✓ זה מסתמן גם אצל השני.</p>
+      <button class="big primary" id="famCreate"><span class="ic">✨</span>יצירת רשימה משותפת</button>
+      <div class="card"><b>כבר יש לבן או בת הזוג?</b>
+        <input type="text" id="famCode" dir="ltr" placeholder="הקוד שקיבלתם" autocomplete="off" style="text-transform:uppercase">
+        <button class="big secondary" id="famJoin" style="margin-bottom:0">הצטרפות</button></div>
+    </div>
+    <div id="famOn" style="display:none">
+      <div class="card center"><div class="muted">הקוד של הרשימה שלכם</div>
+        <div id="famShow" dir="ltr" style="font-size:38px;font-weight:800;letter-spacing:4px;color:var(--main)"></div>
+        <div class="muted" style="font-size:17px" id="famStatus"></div></div>
+      <button class="big primary" id="famShare"><span class="ic">📤</span>לשלוח את הקוד</button>
+      <button class="big plain" id="famOut">להתנתק מהרשימה המשותפת</button>
+    </div>
+    <div class="err" id="famErr"></div>
+    <p class="note">הרשימה נשמרת בשרת, ומי שיש לו את הקוד רואה אותה. לא כדאי לכתוב בה סיסמאות או מספרי כרטיס.</p>
+  </section>
+
+  <!-- תזכורת חדשה -->
+  <section class="screen" id="s-add">
+    <h1>תזכורת חדשה</h1>
+    <p class="muted">בוחרים מהרשימה, או כותבים בעצמכם.</p>
+    <div class="presets" id="presets"></div>
+    <label>מה צריך לזכור?<input type="text" id="tTitle" placeholder="למשל: טסט לרכב"></label>
+    <div class="seg"><button id="modeDone" class="on">עשיתי את זה</button><button id="modeDue">צריך לעשות עד</button></div>
+    <label>תאריך<input type="date" id="tDate"></label>
+    <label>כל כמה זמן זה חוזר?
+      <select id="tEvery"><option value="0">לא חוזר</option><option value="1">כל חודש</option><option value="2">כל חודשיים</option><option value="6">כל חצי שנה</option><option value="12" selected>כל שנה</option><option value="24">כל שנתיים</option><option value="60">כל 5 שנים</option><option value="120">כל 10 שנים</option></select></label>
+    <label>קישור לתשלום או לקביעת תור (לא חובה)<input type="text" id="tLink" dir="ltr" placeholder="https://..."></label>
+    <div class="card" id="tNext" style="font-weight:700;font-size:19px"></div>
+    <div class="err" id="tErr"></div>
+    <button class="big primary" id="tSave"><span class="ic">✅</span>שמירה</button>
+  </section>
+
+  <!-- המשך במנוי -->
+  <section class="screen" id="s-pay">
+    <h1>תקופת הניסיון הסתיימה</h1>
+    <p class="muted">מה ששמרתם נשאר אצלכם ואפשר לראות אותו תמיד. כדי להמשיך להוסיף תזכורות ולפענח מסמכים:</p>
+    <a class="big primary" id="payY" target="_blank" rel="noopener" style="flex-direction:column;gap:2px"><span id="payYp"></span><small style="font-size:17px;font-weight:500">לשנה, משתלם יותר ✨</small></a>
+    <a class="big secondary" id="payM" target="_blank" rel="noopener" style="flex-direction:column;gap:2px"><span id="payMp"></span><small style="font-size:17px;font-weight:500">לחודש, אפשר לבטל בכל רגע</small></a>
+    <p class="muted" style="font-size:17px">נשלחת הודעת וואטסאפ. משלמים בפייבוקס למספר 054-6435942, ותוך זמן קצר מקבלים קוד הפעלה.</p>
+    <label>יש לכם קוד הפעלה?<input type="text" id="payCode" dir="ltr" autocomplete="off"></label>
+    <div class="err" id="payErr"></div>
+    <button class="big secondary" id="payGo">הפעלה</button>
   </section>
 
   <!-- תצוגה מקדימה -->
@@ -219,6 +291,11 @@
 <script>
 /* ===== הגדרות ===== */
 const CONFIG = {
+  PAYWALL: false,          // בפיילוט: כבוי. בהשקה: true ולמלא PAY_WA
+  TRIAL_DAYS: 30,          // ימי ניסיון חינם
+  PRICE: '₪9.90',          // מחיר לחודש (לעדכן כאן)
+  PRICE_Y: '₪69',          // מחיר לשנה (לעדכן כאן)
+  PAY_WA: '',              // (בהשקה: 972546435942, הריפו ציבורי) // וואטסאפ לקבלת בקשת מנוי ותשלום בפייבוקס
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby4NAduKzuuOS5f4HwzHxn3-MkUowaLrFnfpk_YlSTJuiuFiFhB0AUomRFIQl0e4eMMzg/exec', // כתובת שרת ההזמנות (Apps Script Web App)
 };
 /* ================== */
@@ -234,7 +311,7 @@ function show(id) {
   window.scrollTo(0, 0);
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
-$('#homeBtn').onclick = () => { show('home'); renderHistory(); renderUpcoming(); };
+$('#homeBtn').onclick = () => { show('home'); renderHistory(); renderUpcoming(); updateTrial(); };
 $('#thanksHome').onclick = () => { show('home'); renderHistory(); };
 
 // ---- בחירת מסמך ----
@@ -400,7 +477,12 @@ function renderResult(L) {
     </div>
     <button class="big secondary" id="newDoc"><span class="ic">📷</span>מסמך חדש</button>`;
   if (r.we_can_help) $('#doForMe').onclick = () => doResearch();
-  document.querySelectorAll('[data-remind]').forEach(b => b.onclick = () => addToCalendar(r, r.reminders[+b.dataset.remind]));
+  document.querySelectorAll('[data-remind]').forEach(b => b.onclick = () => {
+    const m = r.reminders[+b.dataset.remind];
+    if (!gate()) return;
+    addTask({ title: m.text, due: m.date, every: 0, link: '', w: r.urgency === 'urgent' ? 3 : 2 });
+    b.textContent = '✓ נשמר'; b.disabled = true;
+  });
   $('#newDoc').onclick = () => { show('home'); renderHistory(); };
   const plain = `${r.title}\n${r.summary}\n${r.amount ? 'סכום: ' + r.amount + '\n' : ''}${r.deadline ? 'עד: ' + r.deadline + '\n' : ''}מה לעשות:\n${r.steps.map((s, i) => (i + 1) + '. ' + s).join('\n')}${r.contact ? '\nלמי פונים: ' + r.contact : ''}`;
   $('#readAloud').onclick = () => speak(`${u[0].replace(/[^֐-׿\s,.!0-9₪]/g, '')}. ${plain}`);
@@ -423,22 +505,241 @@ function addToCalendar(r, m) {
     '&dates=' + d + '/' + d2 + '&details=' + encodeURIComponent(details);
   window.open(url, '_blank');
 }
-function renderUpcoming() {
-  const now = new Date(); now.setHours(0, 0, 0, 0);
-  const soon = new Date(now); soon.setDate(soon.getDate() + 60);
-  const items = [];
-  getHistory().forEach((L, i) => (L.result.reminders || []).forEach(m => {
-    const d = new Date(m.date + 'T09:00:00');
-    if (d >= now && d <= soon) items.push({ d, m, i, title: L.result.title });
-  }));
-  items.sort((a, b) => a.d - b.d);
-  $('#upcomingBox').style.display = items.length ? 'block' : 'none';
-  $('#upcoming').innerHTML = items.map(x => `<button class="history-item" data-up="${x.i}"><span style="font-size:32px">⏰</span>
-    <span>${esc(x.m.text)}<small>${x.d.toLocaleDateString('he-IL')} · ${esc(x.title)}</small></span></button>`).join('');
-  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
-    lastLetter = getHistory()[+b.dataset.up]; renderResult(lastLetter); show('result');
-  });
+// ---- ניסיון חינם ומנוי ----
+function trialInfo() {
+  let t = localStorage.getItem('trialStart');
+  if (!t) { t = new Date().toISOString(); localStorage.setItem('trialStart', t); }
+  const left = CONFIG.TRIAL_DAYS - Math.floor((Date.now() - new Date(t)) / 86400000);
+  if (!CONFIG.PAYWALL) return { left, active: true, pro: true };
+  return { left, active: localStorage.getItem('pro') === '1' || left > 0, pro: localStorage.getItem('pro') === '1' };
 }
+function updateTrial() {
+  const t = trialInfo(), el = $('#trialBar');
+  el.style.display = (!t.pro && t.active) ? 'block' : 'none';
+  el.textContent = `🎁 ניסיון חינם: נשארו ${t.left} ימים. אחר כך ${CONFIG.PRICE} לחודש או ${CONFIG.PRICE_Y} לשנה`;
+}
+function gate() {
+  if (trialInfo().active) return true;
+  const wa = (plan, price) => 'https://wa.me/' + CONFIG.PAY_WA + '?text=' + encodeURIComponent('היי, אני רוצה להמשיך עם "בפשטות" במנוי ' + plan + ' (' + price + '). אשלם בפייבוקס למספר 054-6435942.');
+  $('#payYp').textContent = CONFIG.PRICE_Y; $('#payY').href = wa('שנתי', CONFIG.PRICE_Y);
+  $('#payMp').textContent = CONFIG.PRICE; $('#payM').href = wa('חודשי', CONFIG.PRICE);
+  show('pay'); return false;
+}
+$('#payGo').onclick = () => {
+  const c = $('#payCode').value.trim().toUpperCase();
+  // קוד הפעלה: BP- ואחריו 5 תווים, הקוד נשלח ללקוח אחרי תשלום (בדיקה בסיסית, גרסה ראשונה)
+  if (/^BP-[A-Z0-9]{5}$/.test(c)) { localStorage.setItem('pro', '1'); show('home'); updateTrial(); renderUpcoming(); }
+  else { $('#payErr').textContent = 'הקוד לא נכון. בדקו שהעתקתם אותו במלואו.'; $('#payErr').style.display = 'block'; }
+};
+['#cam', '#gal'].forEach(sel => $(sel).addEventListener('click', e => { if (!trialInfo().active) { e.preventDefault(); gate(); } }));
+$('#voiceBtn').addEventListener('click', e => { if (!trialInfo().active) { e.stopImmediatePropagation(); gate(); } }, true);
+
+// ---- משימות ותזכורות ----
+const PRESETS = [
+  ['🚗 טסט לרכב', 12, 3, 'קביעת תור טסט רכב'],
+  ['🛡️ ביטוח חובה', 12, 3, 'חידוש ביטוח חובה לרכב'],
+  ['🏠 ביטוח דירה', 12, 2, 'חידוש ביטוח דירה'],
+  ['📱 סיום התחייבות לחבילה', 12, 2, 'מעבר חבילת סלולר או אינטרנט הצעות'],
+  ['📺 סיום מנוי (הוט, סלקום, פרטנר)', 12, 2, 'ביטול או חידוש מנוי טלוויזיה אינטרנט'],
+  ['🏛️ ארנונה', 2, 2, 'תשלום ארנונה'],
+  ['🛂 דרכון', 60, 2, 'חידוש דרכון תור'],
+  ['🩺 בדיקות שנתיות', 12, 1, 'קביעת תור בדיקות שנתיות קופת חולים'],
+  ['🦷 בדיקת שיניים', 6, 1, 'קביעת תור רופא שיניים'],
+  ['🎬 מנוי סטרימינג או חדר כושר', 12, 1, 'ביטול מנוי']
+];
+let tMode = 'done', tPreset = null;
+const allTasks = () => { try { return JSON.parse(localStorage.getItem('tasks') || '[]').map(x => Object.assign({}, x, { id: String(x.id).replace(/[^\w.-]/g, ''), u: x.u || 1, del: !!x.del })); } catch (e) { return []; } };
+const getTasks = () => allTasks().filter(t => !t.del);
+function saveAll(a) {
+  const now = Date.now();
+  localStorage.setItem('tasks', JSON.stringify(a.filter(t => !t.del || now - t.u < 30 * 86400000)));
+  clearTimeout(saveAll.t); saveAll.t = setTimeout(syncNow, 600);
+}
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function addMonths(isoStr, n) {
+  const d = new Date(isoStr + 'T09:00:00'), day = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + n);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  return iso(d);
+}
+function addTask(t) {
+  const a = allTasks();
+  if (a.some(x => !x.del && x.title === t.title && x.due === t.due)) return;
+  a.push(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), u: Date.now(), del: false }, t)); saveAll(a);
+}
+function daysLeft(due) { const n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((new Date(due + 'T00:00:00') - n) / 86400000); }
+function prio(t) { const d = daysLeft(t.due); return (d <= 7 || (t.w >= 3 && d <= 30)) ? 'urgent' : (d <= 30 || (t.w >= 2 && d <= 60)) ? 'soon' : 'calm'; }
+function daysText(d) { return d < 0 ? `עבר לפני ${-d} ימים` : d === 0 ? 'היום!' : d === 1 ? 'מחר' : `בעוד ${d} ימים`; }
+function safeUrl(u) { u = (u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s]+$/i.test(u) ? u : ''; }
+
+function renderUpcoming() {
+  const a = getTasks().sort((x, y) => (daysLeft(x.due) - (x.w - 1) * 5) - (daysLeft(y.due) - (y.w - 1) * 5));
+  $('#upcoming').innerHTML = a.length ? a.map(t => {
+    const d = daysLeft(t.due), p = prio(t), link = safeUrl(t.link);
+    return `<div class="task ${p}"><div class="tt">${esc(t.title)}</div>
+      <div class="td">${esc(new Date(t.due + 'T09:00:00').toLocaleDateString('he-IL'))} · <b>${daysText(d)}</b>${t.every ? ' · חוזר' : ''}</div>
+      <div class="ta">${link ? `<a class="go" href="${esc(link)}" target="_blank" rel="noopener">🔗 לתשלום או לתור</a>` : ''}
+        <button class="ok" data-done="${esc(t.id)}">✓ בוצע</button><button data-ics="${esc(t.id)}">📅 ליומן</button><button data-del="${esc(t.id)}">🗑</button></div></div>`;
+  }).join('') : '<p class="muted" style="font-size:18px">עדיין אין תזכורות. הוסיפו את הראשונה, למשל טסט או ביטוח.</p>';
+  document.querySelectorAll('[data-done]').forEach(b => b.onclick = () => {
+    const a = allTasks(), t = a.find(x => x.id === b.dataset.done); if (!t) return;
+    if (t.every) t.due = addMonths(t.due, t.every); else t.del = true;
+    t.u = Date.now(); saveAll(a); renderUpcoming();
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirm('למחוק את התזכורת?')) { const a = allTasks(), t = a.find(x => x.id === b.dataset.del); if (t) { t.del = true; t.u = Date.now(); saveAll(a); } renderUpcoming(); } });
+  document.querySelectorAll('[data-ics]').forEach(b => b.onclick = () => downloadIcs(getTasks().find(x => x.id === b.dataset.ics)));
+}
+function downloadIcs(t) {
+  if (!t) return;
+  const ymd = x => x.replace(/-/g, ''), next = new Date(t.due + 'T09:00:00'); next.setDate(next.getDate() + 1);
+  const e = x => String(x || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const link = safeUrl(t.link);
+  const al = (tr, txt) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(txt), 'TRIGGER:' + tr, 'END:VALARM'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//bepashtut//HE', 'BEGIN:VEVENT', 'UID:' + t.id + '@bepashtut',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + ymd(t.due), 'DTEND;VALUE=DATE:' + ymd(iso(next)),
+    'SUMMARY:' + e('⏰ ' + t.title), 'DESCRIPTION:' + e(link ? 'לתשלום או לתור: ' + link : 'נשמר ב"בפשטות"')]
+    .concat(t.every ? ['RRULE:FREQ=MONTHLY;INTERVAL=' + t.every] : [])
+    .concat(al('-P13DT15H', 'עוד שבועיים: ' + t.title), al('-P6DT15H', 'עוד שבוע: ' + t.title), al('-PT15H', 'מחר: ' + t.title))
+    .concat(['END:VEVENT', 'END:VCALENDAR']);
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'reminder.ics'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+function dueFromForm() {
+  const d = $('#tDate').value, ev = +$('#tEvery').value; if (!d) return '';
+  return tMode === 'done' ? (ev ? addMonths(d, ev) : '') : d;
+}
+function refreshNext() {
+  const due = dueFromForm(), el = $('#tNext');
+  el.textContent = due ? '⏰ התזכורת: ' + new Date(due + 'T09:00:00').toLocaleDateString('he-IL') : (tMode === 'done' ? 'בחרו כל כמה זמן זה חוזר, ונחשב לבד מתי להזכיר' : 'בחרו תאריך');
+}
+function setMode(m) { tMode = m; $('#modeDone').classList.toggle('on', m === 'done'); $('#modeDue').classList.toggle('on', m === 'due'); refreshNext(); }
+function openAdd(pre) {
+  if (!gate()) return;
+  $('#presets').innerHTML = PRESETS.map((p, i) => `<button data-p="${i}">${esc(p[0])}</button>`).join('');
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    const p = PRESETS[+b.dataset.p]; tPreset = p;
+    document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b));
+    $('#tTitle').value = p[0].replace(/^\S+\s/, ''); $('#tEvery').value = String(p[1]);
+    $('#tLink').value = 'https://www.google.com/search?q=' + encodeURIComponent(p[3]);
+    setMode('done'); if (!$('#tDate').value) $('#tDate').value = iso(new Date()); refreshNext();
+  });
+  tPreset = null; $('#tTitle').value = ''; $('#tLink').value = ''; $('#tDate').value = iso(new Date()); $('#tEvery').value = '12';
+  setMode('done'); if (pre) { if (pre.title) $('#tTitle').value = pre.title; if (pre.every) $('#tEvery').value = String(pre.every); refreshNext(); } show('add');
+}
+$('#addTaskBtn').onclick = () => openAdd();
+$('#modeDone').onclick = () => setMode('done'); $('#modeDue').onclick = () => setMode('due');
+['#tDate', '#tEvery'].forEach(s => $(s).addEventListener('change', refreshNext));
+$('#tSave').onclick = () => {
+  const title = $('#tTitle').value.trim(), due = dueFromForm(), err = $('#tErr');
+  const bad = !title ? 'כתבו מה צריך לזכור' : !due ? 'בחרו תאריך, ואם עשיתם את זה כבר, גם כל כמה זמן זה חוזר' : '';
+  if (bad) { err.textContent = bad; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  addTask({ title, due, every: +$('#tEvery').value, link: safeUrl($('#tLink').value), w: tPreset ? tPreset[2] : 2 });
+  show('home'); renderUpcoming();
+};
+
+// ---- הוספה מהירה (הבנת טקסט חופשי) ----
+const QKEYS = [['טסט', 0], ['חובה', 1], ['ביטוח דירה', 2], ['התחייבות', 3], ['הוט', 4], ['פרטנר', 4], ['סלקום', 4], ['ארנונה', 5], ['דרכון', 6], ['בדיקות', 7], ['שיניים', 8], ['סטרימינג', 9], ['נטפליקס', 9], ['חדר כושר', 9]];
+function parseQuick(txt) {
+  let t = ' ' + txt + ' ', date = '', every = 0;
+  const done = /עשיתי|שילמתי|חידשתי|ביצעתי/.test(t);
+  t = t.replace(/עשיתי|שילמתי|חידשתי|ביצעתי/g, ' ');
+  const today = new Date(); today.setHours(9, 0, 0, 0);
+  const plus = n => { const d = new Date(today); d.setDate(d.getDate() + n); return iso(d); };
+  let m;
+  if ((m = t.match(/(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/))) {
+    const dd = +m[1], mm = +m[2]; let yy = m[3] ? +m[3] : today.getFullYear(); if (yy < 100) yy += 2000;
+    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+      let d = new Date(yy, mm - 1, dd, 9);
+      if (!m[3] && d < new Date(today.getFullYear(), today.getMonth(), today.getDate())) d = new Date(yy + 1, mm - 1, dd, 9);
+      date = iso(d); t = t.replace(m[0], ' ');
+    }
+  } else if (/מחרתיים/.test(t)) { date = plus(2); t = t.replace('מחרתיים', ' '); }
+  else if (/מחר/.test(t)) { date = plus(1); t = t.replace('מחר', ' '); }
+  else if (/היום/.test(t)) { date = plus(0); t = t.replace('היום', ' '); }
+  else if ((m = t.match(/בעוד\s+(\d+)\s*(ימים|יום|שבועות|שבוע|חודשים|חודש)/))) {
+    const n = +m[1]; date = /חודש/.test(m[2]) ? addMonths(plus(0), n) : plus(/שבוע/.test(m[2]) ? n * 7 : n); t = t.replace(m[0], ' ');
+  }
+  const rec = [[/כל\s+חודשיים/, 2], [/כל\s+חצי\s+שנה/, 6], [/כל\s+שנתיים/, 24], [/כל\s+חודש/, 1], [/כל\s+שנה|שנתי/, 12]];
+  for (const [re, n] of rec) if (re.test(t)) { every = n; t = t.replace(re, ' '); break; }
+  const title = t.split(/\s+/).filter(w => w && !['עד', 'בתאריך', 'ב', 'ב-', '-', 'תזכיר', 'לי', 'להזכיר'].includes(w)).join(' ');
+  const key = QKEYS.find(k => title.includes(k[0])), pr = key ? PRESETS[key[1]] : null;
+  if (pr && !every && done) every = pr[1];
+  return { title, date, every, done, pr };
+}
+function quickAdd() {
+  const txt = $('#qaText').value.trim(); if (!txt || !gate()) return;
+  const q = parseQuick(txt);
+  if (!q.title) return;
+  const due = q.date ? (q.done ? (q.every ? addMonths(q.date, q.every) : '') : q.date) : '';
+  if (!due) { openAdd({ title: q.title, every: q.every }); $('#qaText').value = ''; return; }
+  addTask({ title: q.title, due, every: q.every, link: q.pr ? 'https://www.google.com/search?q=' + encodeURIComponent(q.pr[3]) : '', w: q.pr ? q.pr[2] : 2 });
+  $('#qaText').value = ''; renderUpcoming();
+}
+$('#qaBtn').onclick = quickAdd;
+$('#qaText').addEventListener('keydown', e => { if (e.key === 'Enter') quickAdd(); });
+
+// ---- רשימה משותפת (סנכרון בין בני זוג) ----
+const spaceCode = () => localStorage.getItem('space') || '';
+function mergeLocal(a, b) {
+  const m = {}; a.concat(b).forEach(t => { if (!m[t.id] || m[t.id].u < t.u) m[t.id] = t; });
+  return Object.keys(m).map(k => m[k]);
+}
+let syncing = false, syncAgain = false;
+async function post(body) {
+  const r = await fetch(CONFIG.SCRIPT_URL, { method: 'POST', body: JSON.stringify(body) });
+  return r.json();
+}
+async function syncNow() {
+  const code = spaceCode(); if (!code || !CONFIG.SCRIPT_URL) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true;
+  try {
+    const j = await post({ type: 'space_sync', code, tasks: allTasks() });
+    if (j.ok) {
+      const merged = mergeLocal(j.tasks.map(x => Object.assign({ del: false }, x)), allTasks());
+      localStorage.setItem('tasks', JSON.stringify(merged));
+      localStorage.setItem('syncAt', String(Date.now()));
+      if ($('#s-home').classList.contains('on')) renderUpcoming();
+      updateFamily();
+    }
+  } catch (e) { /* אין אינטרנט: ננסה שוב בפעם הבאה */ }
+  syncing = false; if (syncAgain) { syncAgain = false; syncNow(); }
+}
+function updateFamily() {
+  const code = spaceCode(), on = !!code;
+  $('#famOff').style.display = on ? 'none' : 'block'; $('#famOn').style.display = on ? 'block' : 'none';
+  $('#familyLbl').textContent = on ? 'מחוברים לרשימה משותפת' : 'רשימה משותפת עם בן או בת זוג';
+  $('#famShow').textContent = code;
+  const at = +localStorage.getItem('syncAt');
+  $('#famStatus').textContent = at ? 'התעדכן ' + new Date(at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : 'מתחבר...';
+}
+function famErr(t) { const e = $('#famErr'); e.textContent = t; e.style.display = t ? 'block' : 'none'; }
+$('#familyBtn').onclick = () => { famErr(''); updateFamily(); show('family'); syncNow(); };
+$('#famCreate').onclick = async () => {
+  famErr(''); $('#famCreate').disabled = true;
+  try { const j = await post({ type: 'space_create' }); if (!j.ok) throw 0; localStorage.setItem('space', j.code); await syncNow(); updateFamily(); }
+  catch (e) { famErr('לא הצלחנו ליצור. בדקו שיש אינטרנט ונסו שוב.'); }
+  $('#famCreate').disabled = false;
+};
+$('#famJoin').onclick = async () => {
+  famErr(''); const code = $('#famCode').value.trim().toUpperCase();
+  if (!/^[A-Z2-9]{8}$/.test(code)) { famErr('הקוד הוא 8 תווים, בדקו שהעתקתם אותו במלואו.'); return; }
+  try {
+    const j = await post({ type: 'space_sync', code, tasks: allTasks() });
+    if (!j.ok) { famErr(/no space/.test(j.error || '') ? 'הקוד לא נמצא. בדקו אותו מול מי שיצר את הרשימה.' : 'משהו השתבש, נסו שוב.'); return; }
+    localStorage.setItem('space', code); await syncNow(); renderUpcoming(); updateFamily();
+  } catch (e) { famErr('לא הצלחנו להתחבר. בדקו שיש אינטרנט.'); }
+};
+$('#famShare').onclick = () => {
+  const text = 'הצטרפו לרשימת המשימות המשפחתית שלנו ב"בפשטות": https://mayahezi.github.io/bepashtut/\nנכנסים ל"רשימה משותפת", כותבים את הקוד: ' + spaceCode();
+  if (navigator.share) navigator.share({ text }).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(text).then(() => famErr('הועתק. אפשר להדביק ולשלוח.'));
+};
+$('#famOut').onclick = () => { if (confirm('להתנתק? המשימות יישארו אצלך בטלפון, אבל לא יתעדכנו יותר עם הרשימה המשותפת.')) { localStorage.removeItem('space'); localStorage.removeItem('syncAt'); updateFamily(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+setInterval(() => { if (!document.hidden) syncNow(); }, 30000);
+updateFamily(); syncNow();
 
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
@@ -542,6 +843,7 @@ function renderHistory() {
 }
 renderHistory();
 renderUpcoming();
+updateTrial();
 
 // ---- התקנה ----
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('#installGo').style.display = 'flex'; });

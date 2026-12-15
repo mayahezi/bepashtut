@@ -1,5 +1,5 @@
 // Minimal service worker: lets the app be installed and opens fast. Network first, cache fallback.
-const C = 'bepashtut-v1';
+const C = 'bepashtut-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.json', 'icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
