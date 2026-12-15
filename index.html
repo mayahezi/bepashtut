@@ -557,7 +557,7 @@ $('#contactBtn').onclick = () => $('#voiceBtn').click();
 $('#cTell').onclick = () => $('#voiceBtn').click();
 $('#thanksShare').onclick = () => $('#shareApp').onclick();
 $('#shareApp').onclick = () => {
-  const url = 'https://bepashtut.netlify.app';
+  const url = 'https://mayahezi.github.io/bepashtut/';
   const text = 'קיבלתם מכתב ולא הבנתם מה רוצים מכם? "בפשטות" מסבירה בעברית פשוטה: מצלמים או מספרים בקול, ומקבלים מה זה ומה לעשות. בחינם: ' + url;
   if (navigator.share) navigator.share({ text }).catch(() => {});
   else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
