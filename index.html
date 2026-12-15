@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>בפשטות</title>
+<meta name="description" content="מצלמים מכתב, חשבון או תעודת אחריות ומקבלים הסבר פשוט: מה זה ומה צריך לעשות.">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="בפשטות">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#14211d;--soft:#4c5c57;--bg:#f4f8f6;--card:#fff;--main:#1f6f5c;--main2:#e7f3ef;--red:#c62828;--orange:#d97706;--green:#2e7d32;--line:#d9e5e0}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,sans-serif;font-size:20px;line-height:1.5}
+  .app{max-width:520px;margin:0 auto;min-height:100vh;padding:20px 18px calc(30px + env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .logo{font-weight:800;font-size:28px;color:var(--main)}
+  .linkbtn{background:none;border:0;color:var(--main);font:500 18px Rubik,sans-serif;text-decoration:underline;cursor:pointer;padding:8px}
+  .screen{display:none}
+  .screen.on{display:block}
+  h1{font-size:30px;line-height:1.25;margin:4px 0 8px}
+  .muted{color:var(--soft)}
+  .big{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;border:0;border-radius:22px;padding:26px 18px;font:700 26px Rubik,sans-serif;cursor:pointer;margin:14px 0;text-decoration:none}
+  .big .ic{font-size:40px}
+  .primary{background:var(--main);color:#fff;box-shadow:0 10px 24px rgba(31,111,92,.28)}
+  .secondary{background:var(--card);color:var(--main);border:3px solid var(--main)}
+  .plain{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:22px;padding:18px}
+  .examples{background:var(--card);border-radius:18px;padding:16px 18px;margin-top:20px;border:1px solid var(--line);font-size:18px}
+  .examples div{margin:4px 0}
+  .card{background:var(--card);border-radius:22px;padding:22px 20px;margin:14px 0;border:1px solid var(--line)}
+  .label{font-size:17px;font-weight:700;color:var(--soft);margin-bottom:4px}
+  .banner{border-radius:18px;padding:16px 18px;font-weight:700;font-size:22px;color:#fff;margin-bottom:6px}
+  .banner.none{background:var(--green)}
+  .banner.soon{background:var(--orange)}
+  .banner.urgent{background:var(--red)}
+  .banner.scam{background:#000}
+  .title{font-size:28px;font-weight:800;line-height:1.25;margin:10px 0 6px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+  .chip{background:var(--main2);border-radius:14px;padding:10px 14px;font-weight:700;font-size:22px}
+  .chip small{display:block;font-size:15px;font-weight:500;color:var(--soft)}
+  ol.steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:22px;margin:12px 0}
+  ol.steps li::before{content:counter(s);flex:0 0 40px;height:40px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-weight:800}
+  .call{display:block;margin-top:10px;background:var(--green);color:#fff;text-align:center;border-radius:16px;padding:16px;font-weight:700;font-size:22px;text-decoration:none}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row2 .big{font-size:20px;padding:18px 10px;margin:6px 0}
+  .row2 .big .ic{font-size:28px}
+  .spinner{width:90px;height:90px;border-radius:50%;border:10px solid var(--main2);border-top-color:var(--main);margin:60px auto 24px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .center{text-align:center}
+  .preview{width:100%;max-height:260px;object-fit:contain;border-radius:16px;background:#fff;border:1px solid var(--line)}
+  input[type=text],input[type=tel],textarea{width:100%;font:22px Rubik,sans-serif;padding:16px;border-radius:16px;border:2px solid var(--line);margin:8px 0 14px;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus{outline:3px solid var(--main);border-color:var(--main)}
+  .history-item{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0;font:500 19px Rubik,sans-serif;color:var(--ink);text-align:right;cursor:pointer}
+  .history-item img{width:54px;height:54px;object-fit:cover;border-radius:10px;flex:0 0 54px}
+  .history-item small{display:block;color:var(--soft);font-size:15px}
+  .note{font-size:15px;color:var(--soft);margin-top:18px;text-align:center}
+  .mic{width:150px;height:150px;border-radius:50%;border:0;background:var(--main);color:#fff;font-size:64px;display:block;margin:20px auto 8px;cursor:pointer;box-shadow:0 10px 24px rgba(31,111,92,.3)}
+  .mic.rec{background:var(--red);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,40,40,.5)}100%{box-shadow:0 0 0 28px rgba(198,40,40,0)}}
+  .micstate{text-align:center;font-weight:700;font-size:21px;min-height:32px}
+  .attached{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin:10px 0}
+  .attached img{width:60px;height:60px;object-fit:cover;border-radius:10px}
+  .remind{display:flex;align-items:center;gap:12px;background:#fff8e6;border:2px solid #f4b860;border-radius:16px;padding:14px;margin:10px 0}
+  .remind .when{font-weight:800;font-size:20px}
+  .remind button{margin-inline-start:auto;border:0;background:#d97706;color:#fff;border-radius:12px;padding:10px 14px;font:700 17px Rubik,sans-serif;cursor:pointer;white-space:nowrap}
+  .err{background:#fdecea;color:var(--red);border-radius:14px;padding:14px;font-weight:500;margin:12px 0;display:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <div class="logo">בפשטות</div>
+    <button class="linkbtn" id="homeBtn" style="display:none">⬅ חזרה</button>
+  </div>
+
+  <!-- בית -->
+  <section class="screen on" id="s-home">
+    <h1>קיבלתם מכתב ולא ברור מה רוצים מכם?</h1>
+    <p class="muted">מצלמים, ותוך דקה מקבלים הסבר פשוט: מה זה ומה צריך לעשות.</p>
+
+    <label class="big primary" for="cam"><span class="ic">📷</span>לצלם מסמך</label>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+    <label class="big secondary" for="gal"><span class="ic">🖼️</span>תמונה מהטלפון</label>
+    <input type="file" id="gal" accept="image/*,application/pdf" hidden>
+
+    <button class="big secondary" id="voiceBtn"><span class="ic">🎤</span>לספר מה הבעיה</button>
+
+    <div id="upcomingBox" style="display:none">
+      <h2 style="font-size:24px;margin:24px 0 4px">⏰ תזכורות קרובות</h2>
+      <div id="upcoming"></div>
+    </div>
+
+    <div class="examples">
+      <b>אפשר לצלם למשל:</b>
+      <div>✉️ מכתב מביטוח לאומי, מס הכנסה או העירייה</div>
+      <div>🧾 חשבון חשמל, טלפון, טלוויזיה</div>
+      <div>🛡️ תעודת אחריות או פוליסת ביטוח</div>
+      <div>⚠️ הודעה חשודה, כדי לבדוק אם זו הונאה</div>
+      <div>🎤 או פשוט לספר בקול: "המקרר התקלקל, יש לי אחריות?"</div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <b>🔒 מעדיפים לא לצלם מסמך?</b>
+      <div class="muted" style="font-size:18px;margin:4px 0 0">לא חייבים. אפשר פשוט לספר במילים מה כתוב או מה הבעיה, בלי להעלות שום תמונה ובלי פרטים אישיים.</div>
+      <button class="big secondary" id="contactBtn" style="margin-bottom:0"><span class="ic">🎤</span>לספר במקום לצלם</button>
+    </div>
+    <button class="big plain" id="shareApp"><span class="ic">👨‍👩‍👧</span>שלחו להורים או לחברים</button>
+
+    <div id="historyBox" style="display:none">
+      <h2 style="font-size:24px;margin:28px 0 4px">המסמכים שלי</h2>
+      <div class="muted" style="font-size:17px">כאן נשמרים כל המסמכים שצילמתם, כמו תעודות אחריות</div>
+      <div id="history"></div>
+    </div>
+
+    <p class="note">ההסבר נכתב ע"י בינה מלאכותית ואינו ייעוץ משפטי. בעניין מורכב כדאי לפנות לאיש מקצוע.<br>
+      <button class="linkbtn" style="font-size:15px" id="installBtn">📲 איך שמים את האפליקציה במסך הבית?</button></p>
+  </section>
+
+  <!-- תצוגה מקדימה -->
+  <section class="screen" id="s-preview">
+    <h1>רואים את המסמך טוב?</h1>
+    <p class="muted">צריך שהטקסט יהיה ברור וקריא.</p>
+    <img class="preview" id="previewImg" alt="">
+    <div id="previewPdf" class="card center" style="display:none">📄 קובץ PDF נבחר</div>
+    <button class="big primary" id="sendBtn"><span class="ic">✅</span>כן, להסביר לי</button>
+    <button class="big secondary" id="addVoiceBtn"><span class="ic">🎤</span>להוסיף שאלה בקול</button>
+    <button class="big plain" id="retakeBtn">📷 לצלם שוב</button>
+  </section>
+
+  <!-- דיבור -->
+  <section class="screen" id="s-voice">
+    <h1>ספרו לנו מה הבעיה</h1>
+    <p class="muted">למשל: "המקרר התקלקל, יש לי אחריות?" או "אני רוצה לשנות מסלול בהוט"</p>
+    <div class="attached" id="voiceAttached" style="display:none"><img id="voiceThumb" alt=""><span>📎 המסמך מצורף</span></div>
+    <button class="mic" id="micBtn" aria-label="הקלטה">🎤</button>
+    <div class="micstate" id="micState">לוחצים ומדברים</div>
+    <label class="muted" style="font-size:17px">מה שאמרתם (אפשר גם להקליד או לתקן):
+      <textarea id="voiceText" rows="4" placeholder="כאן יופיע מה שאמרתם"></textarea></label>
+    <div class="err" id="vErr"></div>
+    <button class="big primary" id="voiceSend"><span class="ic">✅</span>שליחה</button>
+    <label class="big plain" for="cam" id="voiceAddPhoto">📷 להוסיף תמונה של מסמך</label>
+  </section>
+
+  <!-- טעינה -->
+  <section class="screen center" id="s-loading">
+    <div class="spinner"></div>
+    <h1>חושב על התשובה...</h1>
+    <p class="muted">זה לוקח עד דקה. אפשר לחכות כאן.</p>
+  </section>
+
+  <!-- תוצאה -->
+  <section class="screen" id="s-result">
+    <div id="result"></div>
+  </section>
+
+  <!-- בקשת עזרה / מצב ידני -->
+  <section class="screen" id="s-help">
+    <h1 id="helpTitle">נעשה את זה בשבילכם</h1>
+    <p class="muted" id="helpText"></p>
+    <label>השם שלכם<input type="text" id="hName" autocomplete="name"></label>
+    <label>מספר טלפון (לוואטסאפ)<input type="tel" id="hPhone" autocomplete="tel" inputmode="tel"></label>
+    <div class="err" id="hErr"></div>
+    <button class="big primary" id="hSend"><span class="ic">📨</span>שליחה</button>
+  </section>
+
+  <!-- תשובה מ"תעשו את זה בשבילי" -->
+  <section class="screen" id="s-answer">
+    <h1>✅ הנה מה שמצאנו בשבילכם</h1>
+    <div class="card" id="answerText" style="font-size:20px;line-height:1.6"></div>
+    <button class="big" id="answerSpeak"><span class="ic">🔊</span>להקריא לי</button>
+    <button class="big" id="answerShare"><span class="ic">💬</span>לשלוח למשפחה</button>
+    <button class="big primary" id="answerHome">חזרה להתחלה</button>
+  </section>
+
+  <!-- הצלחה -->
+  <section class="screen center" id="s-thanks">
+    <div style="font-size:80px;margin-top:40px">👍</div>
+    <h1>קיבלנו!</h1>
+    <p class="muted" id="thanksText">נחזור אליכם בוואטסאפ בקרוב.</p>
+    <button class="big plain" id="thanksShare"><span class="ic">👨‍👩‍👧</span>להמליץ למישהו</button>
+    <button class="big primary" id="thanksHome">חזרה להתחלה</button>
+  </section>
+
+  <!-- יצירת קשר -->
+  <section class="screen" id="s-contact">
+    <h1>לא חייבים להעלות כלום</h1>
+    <p class="muted">אפשר לספר מה כתוב במכתב או מה הבעיה, בקול או בהקלדה. האפליקציה לא מבקשת מספר כרטיס אשראי ולא תשלום.</p>
+    <button class="big primary" id="cTell"><span class="ic">🎤</span>לספר במילים</button>
+    <div class="card">
+      <b>🛡️ הפרטיות שלכם</b>
+      <ul style="margin:8px 0 0;padding-inline-start:22px;font-size:18px;line-height:1.6">
+        <li>מומלץ לכסות מספר כרטיס אשראי, חשבון בנק או ת"ז לפני הצילום.</li>
+        <li>מספרי כרטיס ות"ז שמופיעים בתשובות מוסתרים אוטומטית.</li>
+        <li>הקבצים נמחקים מהשרת אחרי 30 יום.</li>
+        <li>המסמכים השמורים אצלכם נשארים בטלפון שלכם בלבד.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- התקנה -->
+  <section class="screen" id="s-install">
+    <h1>שמים את "בפשטות" במסך הבית</h1>
+    <div class="card"><b>אנדרואיד (כרום):</b><br>לוחצים על ⋮ למעלה, ואז "הוספה למסך הבית" או "התקנת אפליקציה".</div>
+    <div class="card"><b>אייפון (ספארי):</b><br>לוחצים על כפתור השיתוף <span style="font-size:24px">⬆️</span> למטה, ואז "הוספה למסך הבית".</div>
+    <div class="card muted">💡 מתקינים להורים? עשו את זה בטלפון שלהם, וזה ייראה אצלם כמו כל אפליקציה.</div>
+    <button class="big primary" id="installGo" style="display:none"><span class="ic">📲</span>התקנה עכשיו</button>
+  </section>
+
+</div>
+
+<script>
+/* ===== הגדרות ===== */
+const CONFIG = {
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby4NAduKzuuOS5f4HwzHxn3-MkUowaLrFnfpk_YlSTJuiuFiFhB0AUomRFIQl0e4eMMzg/exec', // כתובת שרת ההזמנות (Apps Script Web App)
+};
+/* ================== */
+
+const $ = s => document.querySelector(s);
+let current = null;      // {b64, mime, thumb}
+let lastLetter = null;   // {id, result, thumb, date}
+let deferredInstall = null;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
+  $('#homeBtn').style.display = id === 'home' ? 'none' : 'inline-block';
+  window.scrollTo(0, 0);
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+$('#homeBtn').onclick = () => { show('home'); renderHistory(); renderUpcoming(); };
+$('#thanksHome').onclick = () => { show('home'); renderHistory(); };
+
+// ---- בחירת מסמך ----
+['#cam', '#gal'].forEach(sel => $(sel).addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  if (file.type === 'application/pdf') {
+    current = { mime: 'application/pdf', b64: await toB64(file), thumb: '' };
+    $('#previewImg').style.display = 'none'; $('#previewPdf').style.display = 'block';
+  } else {
+    current = await shrink(file);
+    $('#previewImg').src = 'data:image/jpeg;base64,' + current.b64;
+    $('#previewImg').style.display = 'block'; $('#previewPdf').style.display = 'none';
+  }
+  if ($('#s-voice').classList.contains('on') || $('#voiceText').value.trim()) openVoice(); else show('preview');
+}));
+$('#retakeBtn').onclick = () => $('#cam').click();
+
+function toB64(file) {
+  return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(file); });
+}
+function shrink(file) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const draw = max => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', max > 500 ? 0.85 : 0.6).split(',')[1];
+      };
+      resolve({ mime: 'image/jpeg', b64: draw(1800), thumb: draw(160) });
+    };
+    img.onerror = async () => resolve({ mime: file.type || 'image/jpeg', b64: await toB64(file), thumb: '' });
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// ---- דיבור ----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recording = false, mediaRec = null, audioChunks = [], audioB64 = '', audioMime = '';
+function openVoice() {
+  $('#voiceAttached').style.display = current ? 'flex' : 'none';
+  $('#voiceAddPhoto').style.display = current ? 'none' : 'flex';
+  if (current && current.thumb) $('#voiceThumb').src = 'data:image/jpeg;base64,' + current.thumb;
+  $('#vErr').style.display = 'none';
+  show('voice');
+}
+$('#voiceBtn').onclick = () => { current = null; $('#voiceText').value = ''; audioB64 = ''; openVoice(); };
+$('#addVoiceBtn').onclick = () => { $('#voiceText').value = ''; audioB64 = ''; openVoice(); };
+
+function setMic(on, label) {
+  recording = on; $('#micBtn').classList.toggle('rec', on);
+  $('#micBtn').textContent = on ? '⏹' : '🎤';
+  $('#micState').textContent = label;
+}
+$('#micBtn').onclick = async () => {
+  if (recording) { if (rec) rec.stop(); else if (mediaRec) mediaRec.stop(); return; }
+  if (SR) { // תמלול ישיר לטקסט
+    rec = new SR(); rec.lang = 'he-IL'; rec.interimResults = true; rec.continuous = true;
+    const base = $('#voiceText').value ? $('#voiceText').value + ' ' : '';
+    rec.onresult = e => {
+      let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      $('#voiceText').value = base + t;
+    };
+    rec.onerror = e => { if (e.error === 'not-allowed') setMic(false, 'צריך לאשר גישה למיקרופון'); };
+    rec.onend = () => { rec = null; setMic(false, $('#voiceText').value ? '✅ מעולה! אפשר לשלוח' : 'לוחצים ומדברים'); };
+    rec.start(); setMic(true, '🔴 מקשיב... לחצו שוב כשסיימתם');
+  } else if (navigator.mediaDevices && window.MediaRecorder) { // אין תמלול: מקליטים קול
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRec = new MediaRecorder(stream); audioChunks = [];
+      mediaRec.ondataavailable = e => audioChunks.push(e.data);
+      mediaRec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunks, { type: mediaRec.mimeType || 'audio/webm' });
+        audioMime = blob.type;
+        const fr = new FileReader(); fr.onload = () => { audioB64 = fr.result.split(',')[1]; }; fr.readAsDataURL(blob);
+        mediaRec = null; setMic(false, '✅ ההקלטה מוכנה. אפשר לשלוח');
+      };
+      mediaRec.start(); setMic(true, '🔴 מקליט... לחצו שוב כשסיימתם');
+    } catch (e) { setMic(false, 'צריך לאשר גישה למיקרופון'); }
+  } else {
+    setMic(false, 'אין מיקרופון בדפדפן הזה. אפשר להקליד למטה');
+  }
+};
+$('#voiceSend').onclick = () => {
+  if (recording) { $('#micBtn').click(); setTimeout(() => $('#voiceSend').click(), 800); return; }
+  const note = $('#voiceText').value.trim();
+  if (!note && !audioB64 && !current) {
+    $('#vErr').textContent = 'לחצו על המיקרופון וספרו מה הבעיה, או הקלידו'; $('#vErr').style.display = 'block'; return;
+  }
+  sendDoc(note);
+};
+
+// ---- שליחה ----
+$('#sendBtn').onclick = () => sendDoc('');
+async function sendDoc(note) {
+  if (!CONFIG.SCRIPT_URL) { alertBox('האפליקציה עדיין בהרצה. נפתח בקרוב 🙏'); return; }
+  show('loading');
+  try {
+    const res = await fetch(CONFIG.SCRIPT_URL, { method: 'POST',
+      body: JSON.stringify({ type: 'letter', mime: current ? current.mime : '', b64: current ? current.b64 : '',
+        note: note || '', audio: audioB64 || '', audioMime: audioMime || '', phone: localStorage.getItem('phone') || '' }) });
+    audioB64 = '';
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error);
+    lastLetter = { id: j.id, result: j.result, thumb: current ? current.thumb : '', date: new Date().toISOString() };
+    if (j.result) { saveHistory(lastLetter); renderResult(lastLetter); show('result'); }
+    else {
+      show(current && !note ? 'preview' : 'voice');
+      alertBox(current ? 'לא הצלחנו לקרוא את המסמך. נסו לצלם שוב מקרוב ובאור טוב, או כתבו במילים מה הבעיה.'
+        : 'לא הצלחנו להבין. כתבו במילים מה הבעיה, או צלמו את המכתב.');
+    }
+  } catch (e) {
+    console.error(e);
+    show(current && !note ? 'preview' : 'voice'); alertBox('לא הצלחנו לשלוח. בדקו שיש אינטרנט ונסו שוב.');
+  }
+}
+function alertBox(t) {
+  let el = document.querySelector('.screen.on .err');
+  if (!el) { el = document.createElement('div'); el.className = 'err'; document.querySelector('.screen.on').prepend(el); }
+  el.textContent = t; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 6000);
+}
+
+// ---- תוצאה ----
+const URG = {
+  none: ['✅ לא דחוף', 'none'], soon: ['🕐 צריך לטפל בקרוב', 'soon'],
+  urgent: ['❗ דחוף, לטפל עכשיו', 'urgent'], scam: ['⚠️ זהירות! נראה כמו הונאה. לא ללחוץ על קישורים ולא לתת פרטים', 'scam']
+};
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function renderResult(L) {
+  const r = L.result, u = URG[r.urgency] || URG.none;
+  const phone = (r.contact.match(/\*?\d[\d-]{2,}\d/) || [''])[0].replace(/-/g, '');
+  $('#result').innerHTML = `
+    <div class="banner ${u[1]}">${u[0]}</div>
+    <div class="card">
+      <div class="label">${esc(r.kind)}</div>
+      <div class="title">${esc(r.title)}</div>
+      <div style="font-size:21px">${esc(r.summary)}</div>
+      ${(r.amount || r.deadline) ? `<div class="chips">
+        ${r.amount ? `<div class="chip"><small>סכום</small>${esc(r.amount)}</div>` : ''}
+        ${r.deadline ? `<div class="chip"><small>עד מתי</small>${esc(r.deadline)}</div>` : ''}</div>` : ''}
+    </div>
+    <div class="card">
+      <div class="label">מה לעשות?</div>
+      <ol class="steps">${r.steps.map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol>
+      ${r.contact ? `<div style="margin-top:12px;font-size:19px"><b>למי פונים:</b> ${esc(r.contact)}</div>` : ''}
+      ${phone && r.urgency !== 'scam' ? `<a class="call" href="tel:${phone}">📞 להתקשר ${esc(phone)}</a>` : ''}
+    </div>
+    ${(r.reminders || []).map((m, i) => `<div class="remind"><span style="font-size:30px">⏰</span>
+      <span><span class="when">${esc(fmtDate(m.date))}</span><br>${esc(m.text)}</span>
+      <button data-remind="${i}">להזכיר לי</button></div>`).join('')}
+    ${r.unclear ? `<div class="card muted" style="font-size:18px">🔎 לא היה ברור: ${esc(r.unclear)}</div>` : ''}
+    ${r.we_can_help ? `<button class="big primary" id="doForMe"><span class="ic">🙋</span>תעשו את זה בשבילי</button>
+      <div class="muted center" style="font-size:17px;margin-top:-6px">${esc(r.help_offer)}</div>` : ''}
+    <div class="row2" style="margin-top:14px">
+      <button class="big plain" id="readAloud"><span class="ic">🔊</span>להקריא לי</button>
+      <button class="big plain" id="shareKid"><span class="ic">📤</span>לשלוח למשפחה</button>
+    </div>
+    <button class="big secondary" id="newDoc"><span class="ic">📷</span>מסמך חדש</button>`;
+  if (r.we_can_help) $('#doForMe').onclick = () => doResearch();
+  document.querySelectorAll('[data-remind]').forEach(b => b.onclick = () => addToCalendar(r, r.reminders[+b.dataset.remind]));
+  $('#newDoc').onclick = () => { show('home'); renderHistory(); };
+  const plain = `${r.title}\n${r.summary}\n${r.amount ? 'סכום: ' + r.amount + '\n' : ''}${r.deadline ? 'עד: ' + r.deadline + '\n' : ''}מה לעשות:\n${r.steps.map((s, i) => (i + 1) + '. ' + s).join('\n')}${r.contact ? '\nלמי פונים: ' + r.contact : ''}`;
+  $('#readAloud').onclick = () => speak(`${u[0].replace(/[^֐-׿\s,.!0-9₪]/g, '')}. ${plain}`);
+  $('#shareKid').onclick = () => {
+    const text = 'קיבלתי מסמך, הנה ההסבר מ"בפשטות":\n\n' + plain;
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+  };
+}
+
+// ---- תזכורות ----
+function fmtDate(iso) { const d = new Date(iso + 'T09:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('he-IL'); }
+function addToCalendar(r, m) {
+  // יוצרים אירוע ביומן גוגל, עם התראה שבוע לפני (הלקוח מאשר בעצמו ביומן)
+  const d = m.date.replace(/-/g, '');
+  const next = new Date(m.date + 'T09:00:00'); next.setDate(next.getDate() + 1);
+  const d2 = next.toISOString().slice(0, 10).replace(/-/g, '');
+  const details = m.text + '\n\n' + r.title + '\n' + (r.contact ? 'למי פונים: ' + r.contact : '') + '\n\nנשמר ע"י בפשטות · bepashtut.netlify.app';
+  const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('⏰ ' + m.text) +
+    '&dates=' + d + '/' + d2 + '&details=' + encodeURIComponent(details);
+  window.open(url, '_blank');
+}
+function renderUpcoming() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const soon = new Date(now); soon.setDate(soon.getDate() + 60);
+  const items = [];
+  getHistory().forEach((L, i) => (L.result.reminders || []).forEach(m => {
+    const d = new Date(m.date + 'T09:00:00');
+    if (d >= now && d <= soon) items.push({ d, m, i, title: L.result.title });
+  }));
+  items.sort((a, b) => a.d - b.d);
+  $('#upcomingBox').style.display = items.length ? 'block' : 'none';
+  $('#upcoming').innerHTML = items.map(x => `<button class="history-item" data-up="${x.i}"><span style="font-size:32px">⏰</span>
+    <span>${esc(x.m.text)}<small>${x.d.toLocaleDateString('he-IL')} · ${esc(x.title)}</small></span></button>`).join('');
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
+    lastLetter = getHistory()[+b.dataset.up]; renderResult(lastLetter); show('result');
+  });
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'he-IL'; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('he'));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+// ---- "תעשו את זה בשבילי": מחפשים מידע ומחזירים תשובה ----
+$('#answerHome').onclick = () => { show('home'); renderHistory(); };
+async function doResearch() {
+  const r = lastLetter.result;
+  $('#s-loading h1').textContent = 'מחפשים בשבילכם את כל המידע...';
+  show('loading');
+  let answer = null;
+  try {
+    const res = await fetch(CONFIG.SCRIPT_URL, { method: 'POST', body: JSON.stringify({ type: 'help_request', fields: {
+      letterId: lastLetter.id, name: localStorage.getItem('name') || '', phone: localStorage.getItem('phone') || '',
+      task: r.title + ' | ' + r.help_offer,
+      context: [r.summary, r.amount && ('סכום: ' + r.amount), r.deadline && ('תאריך: ' + r.deadline), r.contact && ('איש קשר: ' + r.contact)].filter(Boolean).join(' | ')
+    } }) });
+    answer = (await res.json()).answer;
+  } catch (e) {}
+  $('#s-loading h1').textContent = 'חושב על התשובה...';
+  if (!answer) { show('result'); alertBox('לא הצלחנו למצוא תשובה כרגע. נסו שוב בעוד דקה.'); return; }
+  lastLetter.answer = answer;
+  const box = $('#answerText');
+  box.innerHTML = '';
+  answer.split(/\n+/).forEach(line => {
+    const p = document.createElement('p');
+    p.innerHTML = esc(line).replace(/(\*?\d[\d-]{3,}\d)/g, m => '<a href="tel:' + m.replace(/-/g, '') + '">' + m + '</a>')
+      .replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    box.appendChild(p);
+  });
+  $('#answerSpeak').onclick = () => speak(answer);
+  $('#answerShare').onclick = () => {
+    const t = r.title + '\n\n' + answer + '\n\n(מתוך בפשטות: bepashtut.netlify.app)';
+    if (navigator.share) navigator.share({ text: t }).catch(() => {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(t));
+  };
+  show('answer');
+}
+
+// ---- עזרה אנושית ----
+let helpMode = 'do';
+function openHelp(mode) {
+  helpMode = mode;
+  $('#hName').value = localStorage.getItem('name') || '';
+  $('#hPhone').value = localStorage.getItem('phone') || '';
+  if (mode === 'manual') {
+    $('#helpTitle').textContent = 'קיבלנו את המסמך!';
+    $('#helpText').textContent = 'לאן לשלוח לכם את ההסבר? נשלח הודעת וואטסאפ בקרוב.';
+  } else {
+    $('#helpTitle').textContent = 'נעשה את זה בשבילכם';
+    $('#helpText').textContent = (lastLetter && lastLetter.result.help_offer) ||
+      'נציג שלנו יחזור אליכם בוואטסאפ, יסביר כמה זה עולה ויטפל בזה במקומכם.';
+  }
+  show('help');
+}
+$('#hSend').onclick = async () => {
+  const name = $('#hName').value.trim(), phone = $('#hPhone').value.replace(/[^\d+]/g, '');
+  if (phone.length < 9) { $('#hErr').textContent = 'צריך מספר טלפון כדי שנוכל לחזור אליכם'; $('#hErr').style.display = 'block'; return; }
+  $('#hErr').style.display = 'none';
+  localStorage.setItem('name', name); localStorage.setItem('phone', phone);
+  $('#hSend').disabled = true;
+  try {
+    await fetch(CONFIG.SCRIPT_URL, { method: 'POST', body: JSON.stringify({ type: 'help_request', fields: {
+      letterId: lastLetter ? lastLetter.id : '', name, phone,
+      task: helpMode === 'manual' ? 'להסביר את המסמך (מצב ידני)' : (lastLetter.result.title + ' | ' + lastLetter.result.help_offer)
+    } }) });
+    $('#thanksText').textContent = helpMode === 'manual'
+      ? 'נשלח לכם הסבר בוואטסאפ בקרוב.' : 'נחזור אליכם בוואטסאפ בקרוב כדי לטפל בזה.';
+    show('thanks');
+  } catch (e) {
+    $('#hErr').textContent = 'לא הצלחנו לשלוח. בדקו שיש אינטרנט ונסו שוב.'; $('#hErr').style.display = 'block';
+  }
+  $('#hSend').disabled = false;
+};
+
+// ---- היסטוריה (נשמרת רק בטלפון) ----
+function getHistory() { try { return JSON.parse(localStorage.getItem('docs') || '[]'); } catch (e) { return []; } }
+function saveHistory(L) {
+  const h = [L, ...getHistory()].slice(0, 40);
+  try { localStorage.setItem('docs', JSON.stringify(h)); }
+  catch (e) { localStorage.setItem('docs', JSON.stringify(h.map(x => Object.assign({}, x, { thumb: '' })).slice(0, 40))); }
+}
+function renderHistory() {
+  const h = getHistory();
+  $('#historyBox').style.display = h.length ? 'block' : 'none';
+  $('#history').innerHTML = h.map((L, i) => `
+    <button class="history-item" data-i="${i}">
+      ${L.thumb ? `<img src="data:image/jpeg;base64,${L.thumb}" alt="">` : '<span style="font-size:36px">📄</span>'}
+      <span>${esc(L.result.title)}<small>${new Date(L.date).toLocaleDateString('he-IL')} · ${esc(L.result.kind)}</small></span>
+    </button>`).join('');
+  document.querySelectorAll('.history-item').forEach(b => b.onclick = () => {
+    lastLetter = h[+b.dataset.i]; renderResult(lastLetter); show('result');
+  });
+}
+renderHistory();
+renderUpcoming();
+
+// ---- התקנה ----
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('#installGo').style.display = 'flex'; });
+$('#installBtn').onclick = () => show('install');
+$('#installGo').onclick = () => deferredInstall && deferredInstall.prompt();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ספירת כניסות (אנונימי)
+if (CONFIG.SCRIPT_URL) fetch(CONFIG.SCRIPT_URL, { method: 'POST', body: JSON.stringify({ type: 'visit', site: 'bepashtut' }) }).catch(() => {});
+
+// ---- יצירת קשר, תשלום והפצה ----
+$('#contactBtn').onclick = () => $('#voiceBtn').click();
+$('#cTell').onclick = () => $('#voiceBtn').click();
+$('#thanksShare').onclick = () => $('#shareApp').onclick();
+$('#shareApp').onclick = () => {
+  const url = 'https://bepashtut.netlify.app';
+  const text = 'קיבלתם מכתב ולא הבנתם מה רוצים מכם? "בפשטות" מסבירה בעברית פשוטה: מצלמים או מספרים בקול, ומקבלים מה זה ומה לעשות. בחינם: ' + url;
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+};
+</script>
+</body>
+</html>
